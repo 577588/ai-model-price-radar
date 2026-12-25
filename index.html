@@ -720,7 +720,7 @@
   <script src="./dashboard-snapshot.js"></script>
   <script>
     // ---------- Constants ----------
-    const STALE_MS = 2 * 60 * 60 * 1000;
+    const STALE_MS = 6 * 60 * 60 * 1000;
     const AGG_PAGE = 50;
     const DETAIL_PAGE = 80;
     const HOT_QUERIES = [
@@ -1007,7 +1007,6 @@
         const priceCny = p.billing === "token" ? p.inputCny : p.flatCny;
         const priceUsd = p.billing === "token" ? p.inputUsd : p.flatUsd;
         if (priceCny === null || priceCny <= 0) continue;
-        if (!p.manuallyEdited && now - p.fetchedAt > STALE_MS) continue;
         const key = p.billing === "token" ? canonicalModelKey(p.model) : `${canonicalModelKey(p.model)}::${p.billing}`;
         let g = buckets.get(key);
         if (!g) {
