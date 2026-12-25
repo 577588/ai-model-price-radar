@@ -1,0 +1,67 @@
+name: Refresh API Relay Prices
+
+on:
+  schedule:
+    # Every 3 hours (UTC)
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-refresh"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python (fallback HTTP client)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Crawl 44 API relay stations
+        env:
+          DATA_DIR: ${{ runner.temp }}/relay-data
+          SNAPSHOT_JS: ${{ github.workspace }}/dashboard-snapshot.js
+          SKIP_SQLITE: "1"
+          PYTHON_BIN: python3
+        run: |
+          mkdir -p "$DATA_DIR"
+          node scripts/scraper.mjs
+
+      - name: Stage static site artifact
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp index.html _site/index.html
+          cp dashboard-snapshot.js _site/dashboard-snapshot.js
+          cp .nojekyll _site/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
