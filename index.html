@@ -1085,8 +1085,10 @@
       const total = (d.sites || []).length;
       const fx = d.fxRate ? `$1=¥${Number(d.fxRate).toFixed(2)}` : "";
       const modeText = liveMode ? "实时" : (/\.github\.io$/i.test(location.hostname) ? "公网快照" : "离线快照");
+      const lastFetchMs = Math.max(0, ...(d.sites || []).map((s) => s.fetchedAt || 0));
+      const lastTs = lastFetchMs ? fmtTime(lastFetchMs) : "";
       const dotCls = ok < total ? "dot warn" : "dot";
-      $("statusPill").innerHTML = `<span class="${dotCls}"></span><span>${ok}/${total} 站 · ${d.prices.length.toLocaleString()} 条报价 · ${fx} · ${modeText}</span>`;
+      $("statusPill").innerHTML = `<span class="${dotCls}"></span><span>${ok}/${total} 站 · ${d.prices.length.toLocaleString()} 条报价 · ${fx} · ${modeText}${lastTs ? " · " + lastTs : ""}</span>`;
       $("tabCountCompare").textContent = state.aggGroups.length;
       $("tabCountDetail").textContent = d.prices.length;
       $("tabCountSites").textContent = total;
